@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="robots" content="noindex, nofollow">
+	<title>Your AI assistant preview</title>
+	<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
+	<link rel="stylesheet" href="/css/preview.css">
+</head>
+<body>
+	<div id="loading" class="loading"><div class="spinner" aria-hidden="true"></div><p>Loading your preview…</p></div>
+	<div id="missing" class="missing" hidden>
+		<h1>This preview is no longer available</h1>
+		<p>Previews are kept for a limited time. If you'd like to see it again, just reply to the message you received.</p>
+	</div>
+
+	<div id="page" hidden>
+		<div class="notice" role="note">
+			<span><strong>Free preview</strong> made for <b data-f="name"></b> by <b data-f="ownerName"></b>, using public information from <a data-f="websiteLink" target="_blank" rel="noopener"></a>. Not live, not affiliated. <span data-f="expires"></span></span>
+		</div>
+
+		<header class="hero">
+			<div class="wrap hero__grid">
+				<div class="hero__copy">
+					<div class="brandline">
+						<span class="mark" id="mark" aria-hidden="true"></span>
+						<span class="brandline__name" data-f="name"></span>
+						<span class="chip">Preview</span>
+					</div>
+					<h1>Meet <span data-f="assistant"></span>, <span data-f="namePossessive"></span> new AI <span data-f="role"></span>.</h1>
+					<p class="lead" id="lead"></p>
+					<div class="hero__actions">
+						<button class="btn btn--light" id="talkBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg><span>Talk to <span data-f="assistant"></span></span></button>
+						<a class="btn btn--ghost" href="#chat" id="chatJump">Or type a question</a>
+					</div>
+					<ul class="hero__points" id="points"></ul>
+				</div>
+
+				<section class="chat" id="chat" aria-label="Chat with the assistant">
+					<div class="chat__head">
+						<span class="avatar" aria-hidden="true" data-f="assistantInitial"></span>
+						<div>
+							<strong data-f="assistant"></strong>
+							<span class="chat__sub"><i class="dot"></i> <span data-f="name"></span> · AI assistant</span>
+						</div>
+					</div>
+					<div class="chat__log" id="log" aria-live="polite"></div>
+					<div class="chat__starters" id="starters"></div>
+					<form class="chat__form" id="chatForm" autocomplete="off">
+						<input id="chatInput" maxlength="600" placeholder="Ask a question or book…" aria-label="Your message">
+						<button type="submit" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6l-.01 6.53L15 12 3.39 13.87z"/></svg></button>
+					</form>
+				</section>
+			</div>
+		</header>
+
+		<main>
+			<section class="wrap section">
+				<p class="eyebrow">Trained on your website</p>
+				<h2>What <span data-f="assistant"></span> already knows about <span data-f="name"></span></h2>
+				<p class="section__lead">Everything below came from your public website. On a live version you check and approve every answer before it goes on your site.</p>
+				<div class="cards" id="knows"></div>
+			</section>
+
+			<section class="band">
+				<div class="wrap section">
+					<p class="eyebrow">Website check</p>
+					<h2 id="ideasTitle">Ideas for your website</h2>
+					<p class="section__lead">A quick look at <span data-f="host"></span> from a visitor's point of view.</p>
+					<ul class="findings" id="findings"></ul>
+				</div>
+			</section>
+
+			<section class="wrap section">
+				<p class="eyebrow">How it would work</p>
+				<h2>Live on your website in about a week</h2>
+				<ol class="steps">
+					<li><b>Added to your site</b><span>A chat window and a "talk to us" button that match your brand. Nothing to install on your side.</span></li>
+					<li><b>Trained on your business</b><span>Your services, prices, hours and policies. You approve the answers, and it never makes up prices or availability.</span></li>
+					<li><b id="step3Title">Bookings and messages go to your team</b><span id="step3Text">Straight to your calendar or inbox, day and night, including evenings and weekends.</span></li>
+				</ol>
+			</section>
+
+			<section class="cta">
+				<div class="wrap cta__inner">
+					<div>
+						<h2>Want <span data-f="assistant"></span> on <span data-f="host"></span>?</h2>
+						<p>Reply to the message this link came with, or get in touch with <span data-f="ownerName"></span>.</p>
+					</div>
+					<div class="cta__links" id="ctaLinks"></div>
+				</div>
+			</section>
+		</main>
+
+		<footer class="foot wrap">
+			<p>This page is a demo created from public information on <span data-f="host"></span> to show what an AI assistant could do for <span data-f="name"></span>. It is not connected to your systems, and demo bookings are not sent to you. <span data-f="expires"></span></p>
+		</footer>
+	</div>
+
+	<div class="call" id="call" hidden role="dialog" aria-modal="true" aria-labelledby="callTitle">
+		<div class="call__panel">
+			<div class="call__orb" id="orb"><span data-f="assistantInitial"></span></div>
+			<h2 id="callTitle"><span data-f="assistant"></span> · <span data-f="name"></span></h2>
+			<p class="call__state" id="callState">Connecting…</p>
+			<p class="call__time" id="callTime">0:00</p>
+			<div class="call__transcript" id="transcript" aria-live="polite"></div>
+			<div class="call__actions">
+				<button class="round" id="muteBtn" type="button" aria-pressed="false">Mute</button>
+				<button class="round round--end" id="endBtn" type="button">End</button>
+			</div>
+			<p class="call__hint">Speak naturally. You can interrupt at any time. Calls last up to 4 minutes.</p>
+		</div>
+	</div>
+
+	<script type="module" src="/js/preview.js"></script>
+</body>
+</html>

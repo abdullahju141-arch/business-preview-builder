@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="robots" content="noindex, nofollow">
+	<title>Preview Builder · Admin</title>
+	<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
+	<link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+	<section id="login" class="login" hidden>
+		<form id="loginForm" class="box">
+			<h1>Preview Builder</h1>
+			<p>Sign in to create previews for businesses.</p>
+			<label>Password <input type="password" id="password" autocomplete="current-password" required></label>
+			<button class="btn" type="submit">Sign in</button>
+			<p class="error" id="loginError"></p>
+		</form>
+	</section>
+
+	<div id="app" hidden>
+		<header class="top">
+			<a class="logo" href="/admin">Preview Builder</a>
+			<span class="muted" id="aiState"></span>
+			<button class="link" id="logout" type="button">Log out</button>
+		</header>
+
+		<main class="wrap" id="listView">
+			<section class="box">
+				<h2>New preview</h2>
+				<form id="newForm" class="newform">
+					<input id="newUrl" placeholder="Business website, e.g. brightsmiledental.co.uk" required>
+					<select id="newNiche"><option value="auto">Detect niche automatically</option></select>
+					<button class="btn" type="submit" id="newBtn">Create preview</button>
+				</form>
+				<p class="muted" id="newStatus"></p>
+			</section>
+
+			<section class="box">
+				<div class="row"><h2>Previews</h2><span class="muted" id="count"></span></div>
+				<div class="tablewrap">
+					<table class="list">
+						<thead><tr><th>Business</th><th>Status</th><th>Opened</th><th>Activity</th><th>Expires</th><th></th></tr></thead>
+						<tbody id="rows"></tbody>
+					</table>
+				</div>
+				<p class="muted" id="empty" hidden>No previews yet. Paste a business website above to make the first one.</p>
+			</section>
+		</main>
+
+		<main class="wrap" id="editView" hidden>
+			<div class="row">
+				<button class="link" id="back" type="button">← All previews</button>
+				<div class="actions">
+					<a class="btn btn--ghost" id="openPreview" target="_blank" rel="noopener">Open preview</a>
+					<button class="btn btn--ghost" id="save" type="button">Save</button>
+					<button class="btn" id="publish" type="button">Save and publish</button>
+				</div>
+			</div>
+			<p class="banner" id="editStatus"></p>
+
+			<div class="grid2">
+				<section class="box" id="profileBox">
+					<h2>Business profile</h2>
+					<p class="muted">Check everything the AI read from the website. The assistant only answers from this profile.</p>
+					<div class="fields" id="fields"></div>
+				</section>
+
+				<div class="stack">
+					<section class="box" id="outreachBox" hidden>
+						<h2>Outreach message</h2>
+						<p class="muted">Edit the bracketed parts, then copy it into LinkedIn.</p>
+						<textarea id="message" rows="11"></textarea>
+						<div class="actions"><button class="btn btn--ghost" id="copyMessage" type="button">Copy message</button><button class="btn btn--ghost" id="copyLink" type="button">Copy link</button></div>
+					</section>
+					<section class="box">
+						<h2>Website check</h2>
+						<p class="muted">Untick anything you don't want the business to see.</p>
+						<ul class="checks" id="findings"></ul>
+					</section>
+					<section class="box">
+						<h2>Activity</h2>
+						<div id="activity" class="muted">No activity yet.</div>
+					</section>
+					<section class="box">
+						<h2>Pages read</h2>
+						<ul class="pages" id="pages"></ul>
+						<button class="link danger" id="delete" type="button">Delete this preview</button>
+					</section>
+				</div>
+			</div>
+		</main>
+	</div>
+	<div class="toast" id="toast" hidden></div>
+	<script type="module" src="/js/admin.js"></script>
+</body>
+</html>

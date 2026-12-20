@@ -1,0 +1,53 @@
+:root { --ink: #16202c; --muted: #5d6877; --line: #e3e7ed; --paper: #f5f7fa; --brand: #1f4d3a; --accent: #2b6cb0; --bad: #c0392b; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 Inter, system-ui, sans-serif; color: var(--ink); background: var(--paper); }
+[hidden] { display: none !important; }
+h1, h2 { font-family: 'Plus Jakarta Sans', Inter, sans-serif; margin: 0 0 8px; }
+h2 { font-size: 18px; }
+input, select, textarea, button { font: inherit; }
+.wrap { width: min(1200px, 100% - 32px); margin: 20px auto 60px; display: grid; gap: 18px; }
+.box { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+.muted { color: var(--muted); }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { display: inline-block; border: 0; background: var(--brand); color: #fff; border-radius: 10px; padding: 10px 16px; font-weight: 600; cursor: pointer; text-decoration: none; }
+.btn:disabled { opacity: 0.55; cursor: progress; }
+.btn--ghost { background: #fff; color: var(--brand); border: 1px solid var(--line); }
+.link { background: none; border: 0; color: var(--accent); cursor: pointer; padding: 0; }
+.danger { color: var(--bad); margin-top: 14px; }
+.top { display: flex; align-items: center; gap: 16px; padding: 14px 24px; background: #fff; border-bottom: 1px solid var(--line); }
+.logo { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; color: var(--brand); text-decoration: none; font-size: 18px; margin-right: auto; }
+.login { min-height: 100vh; display: grid; place-items: center; }
+.login .box { width: min(380px, 92vw); display: grid; gap: 12px; }
+label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+input, select, textarea { border: 1px solid var(--line); border-radius: 9px; padding: 9px 11px; color: var(--ink); background: #fff; width: 100%; }
+textarea { resize: vertical; font-size: 14px; }
+.error { color: var(--bad); min-height: 1em; margin: 0; }
+.newform { display: grid; grid-template-columns: 1fr 260px auto; gap: 10px; margin: 8px 0; }
+.tablewrap { overflow-x: auto; }
+table.list { width: 100%; border-collapse: collapse; }
+.list th, .list td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.list th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.list td small { display: block; color: var(--muted); }
+.pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #eef1f5; }
+.pill--live { background: #dff3e8; color: #1c6b46; }
+.pill--expired { background: #fbe9e7; color: var(--bad); }
+.pill--hot { background: #fff1d6; color: #8a5a00; }
+.grid2 { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; align-items: start; }
+.stack { display: grid; gap: 18px; }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.fields .full { grid-column: 1 / -1; }
+.hours { display: grid; grid-template-columns: 90px 1fr 1fr 70px; gap: 6px; align-items: center; font-size: 14px; }
+.hours label { display: flex; align-items: center; gap: 4px; font-weight: 500; }
+.hours input[type='checkbox'] { width: auto; }
+.checks, .pages { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
+.checks label { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; color: var(--ink); font-size: 14px; }
+.checks input { width: auto; margin-top: 3px; }
+.checks small { display: block; color: var(--muted); font-weight: 400; }
+.pages a { color: var(--accent); font-size: 13px; word-break: break-all; }
+.banner { margin: 0; padding: 10px 14px; border-radius: 10px; background: #eef4ff; color: #234; }
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #16202c; color: #fff; padding: 10px 16px; border-radius: 10px; z-index: 9; }
+#activity ul { padding-left: 18px; margin: 6px 0; }
+@media (max-width: 900px) { .grid2, .newform, .fields { grid-template-columns: 1fr; } }
+label input, label select, label textarea { font-weight: 400; font-size: 14.5px; color: var(--ink); }
+input[type='color'] { height: 40px; padding: 3px; cursor: pointer; }

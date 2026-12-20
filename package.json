@@ -1,0 +1,22 @@
+{
+  "name": "business-preview-builder",
+  "version": "1.0.0",
+  "description": "Turns any small business website into a personal preview: an AI assistant (chat and voice) trained on the site, plus a quick website check.",
+  "type": "module",
+  "private": true,
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20.12"
+  },
+  "dependencies": {
+    "cheerio": "^1.0.0",
+    "mongoose": "^8.9.0",
+    "ws": "^8.18.0"
+  },
+  "license": "MIT"
+}
