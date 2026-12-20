@@ -96,3 +96,11 @@ test('readPasted builds a read from pasted text; fetchPage sends browser headers
 	assert.throws(() => readPasted('', 'short'), /at least a few sentences/);
 	assert.match(BROWSER_UA, /Chrome\//);
 });
+
+test('no "No prices shown" claim when the site has a fees page or shows amounts', () => {
+	const profile = { niche: 'clinic', services: [{ name: 'Check-up', price: '' }], hours: [{ day: 1, open: '09:00', close: '17:00' }] };
+	const without = websiteFindings({ signals: { viewport: true } }, profile);
+	assert.ok(without.some((f) => f.id === 'prices'));
+	const withFees = websiteFindings({ signals: { viewport: true, priceInfo: true } }, profile);
+	assert.ok(!withFees.some((f) => f.id === 'prices'));
+});

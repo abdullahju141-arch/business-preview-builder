@@ -36,7 +36,7 @@ export function websiteFindings(read, profile = {}, now = new Date()) {
 	const year = now.getUTCFullYear();
 	if (s.copyrightYear && s.copyrightYear <= year - 3) add('fresh', false, 'Site may look out of date', `The footer says © ${s.copyrightYear}, which can make ${who} wonder whether the details are still current.`);
 
-	if (profile.services?.length && !profile.services.some((x) => x.price)) add('prices', false, 'No prices shown', `${capital(who)} often want a rough price before they get in touch; none were found on the site.`);
+	if (profile.services?.length && !profile.services.some((x) => x.price) && !s.priceInfo && !s.manual) add('prices', false, 'No prices shown', `${capital(who)} often want a rough price before they get in touch; none were found on the site.`);
 	if (profile.hours && !profile.hours.length) add('hours', false, 'Opening hours are hard to find', 'No clear opening hours were found on the pages checked.');
 
 	return out;

@@ -144,6 +144,9 @@ function score(link, home) {
 	return s;
 }
 
+const PRICE_PAGE = /\b(fees?|pric(e|es|ing)|tariffs?|costs?|rates|menu)\b/i;
+const PRICE_TEXT = /(?:[£$€]|CA\$|A\$|Rs\.?|PKR)\s?\d/;
+
 /**
  * @param {string} rawUrl
  * @param {{maxPages?: number, fetchPage?: typeof defaultFetch, userAgent?: string}} [options]
@@ -222,6 +225,7 @@ export async function readWebsite(rawUrl, { maxPages = 15, fetchPage = defaultFe
 			chatWidget: sig.some((s) => s.chatWidget),
 			clickToCall: all('tel').length > 0,
 			pagesRead: pages.length,
+			priceInfo: pages.some((p) => PRICE_PAGE.test(`${new URL(p.url).pathname} ${p.title}`) || PRICE_TEXT.test(p.text)) || first.links.some((l) => PRICE_PAGE.test(`${new URL(l.url).pathname} ${l.text || ''}`)),
 		},
 	};
 }
