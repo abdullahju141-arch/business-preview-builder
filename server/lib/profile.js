@@ -40,7 +40,18 @@ const COUNTRY_TZ = {
 	'united states': 'America/New_York', usa: 'America/New_York', us: 'America/New_York', canada: 'America/Toronto', australia: 'Australia/Sydney',
 	pakistan: 'Asia/Karachi', 'united arab emirates': 'Asia/Dubai', uae: 'Asia/Dubai', india: 'Asia/Kolkata', 'new zealand': 'Pacific/Auckland',
 };
+const COUNTRY_NAMES = { gb: 'United Kingdom', uk: 'United Kingdom', us: 'United States', usa: 'United States', ca: 'Canada', au: 'Australia', nz: 'New Zealand', ie: 'Ireland', pk: 'Pakistan', ae: 'United Arab Emirates', uae: 'United Arab Emirates', in: 'India' };
+const COUNTRY_CURRENCY = { 'united kingdom': 'GBP', 'united states': 'USD', canada: 'CAD', australia: 'AUD', 'new zealand': 'NZD', ireland: 'EUR', pakistan: 'PKR', 'united arab emirates': 'AED', india: 'INR' };
 const DEFAULT_COLORS = { clinic: '#1f6feb', salon: '#b0457a', fitness: '#e4572e', restaurant: '#b5462f', realestate: '#2f5d50', homeservices: '#1d6fa5', retail: '#3b3b98', professional: '#22303c', other: '#2d6a4f' };
+
+function formatPhone(raw, country) {
+	const digits = raw.replace(/\D/g, '');
+	if (/^(united states|canada)$/i.test(country) && /^\+?1?[\s().-]*\d/.test(raw)) {
+		const d = digits.length === 11 && digits.startsWith('1') ? digits.slice(1) : digits;
+		if (d.length === 10) return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`;
+	}
+	return raw;
+}
 
 const str = (v, max = 200) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 const list = (v, max) => (Array.isArray(v) ? v.slice(0, max) : []);
@@ -93,7 +104,10 @@ export function sanitizeProfile(raw, read, nicheHint = 'auto') {
 		.map((h) => ({ day: Number(h.day), open: str(h.open, 5), close: str(h.close, 5) }))
 		.filter((h) => Number.isInteger(h.day) && h.day >= 0 && h.day <= 6 && isTime(h.open) && isTime(h.close) && h.open < h.close);
 	let timezone = str(p.timezone, 60);
-	if (!validTimeZone(timezone)) timezone = COUNTRY_TZ[str(p.country, 60).toLowerCase()] || 'Europe/London';
+	const rawCountry = str(p.country, 60);
+	const country = COUNTRY_NAMES[rawCountry.toLowerCase()] || rawCountry;
+	if (!validTimeZone(timezone)) timezone = COUNTRY_TZ[country.toLowerCase()] || 'Europe/London';
+	const currency = /^[A-Z]{3}$/i.test(str(p.currency, 3)) ? str(p.currency, 3).toUpperCase() : COUNTRY_CURRENCY[country.toLowerCase()] || '';
 	const theme = String(read.signals?.themeColor || '').trim();
 	const name = str(p.name, 80) || str(read.signals?.siteName, 80) || read.host;
 	return {
@@ -103,10 +117,10 @@ export function sanitizeProfile(raw, read, nicheHint = 'auto') {
 		summary: str(p.summary, 400),
 		address: str(p.address, 200),
 		city: str(p.city, 60),
-		country: str(p.country, 60),
+		country,
 		timezone,
-		currency: str(p.currency, 3).toUpperCase(),
-		phone: str(p.phone, 40) || read.phones?.[0] || '',
+		currency,
+		phone: formatPhone(str(p.phone, 40) || read.phones?.[0] || '', country),
 		email: str(p.email, 80) || read.emails?.[0] || '',
 		hours,
 		hoursNote: str(p.hoursNote, 200),
@@ -118,7 +132,7 @@ export function sanitizeProfile(raw, read, nicheHint = 'auto') {
 		bookingMethod: str(p.bookingMethod, 80),
 		areasServed: list(p.areasServed, 12).map((a) => str(a, 60)).filter(Boolean),
 		policies: list(p.policies, 8).map((a) => str(a, 200)).filter(Boolean),
-		languages: list(p.languages, 6).map((a) => str(a, 30)).filter(Boolean),
+		languages: list(p.languages, 12).map((a) => str(a, 30)).filter(Boolean),
 		assistantName: 'Ava',
 		color: /^#[0-9a-f]{6}$/i.test(theme) ? theme : DEFAULT_COLORS[nicheId],
 		logo: read.signals?.icon || '',

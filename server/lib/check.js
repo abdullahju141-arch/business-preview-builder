@@ -31,7 +31,7 @@ export function websiteFindings(read, profile = {}, now = new Date()) {
 		add('speed', false, 'Homepage loads slowly', `The homepage took about ${(s.homeMs / 1000).toFixed(1)} seconds to download when checked${s.homeBytes >= 3_500_000 ? ` and is ${(s.homeBytes / 1_000_000).toFixed(1)} MB` : ''}. Slow pages lose visitors, especially on mobile data.`);
 	} else if (s.homeMs && s.homeMs < 1500) add('speed', true, 'Homepage downloads quickly', 'The homepage downloaded in under 1.5 seconds when checked.');
 
-	if (s.forms === 0) add('form', false, 'No enquiry form', `There is no form for ${who} to send a question or request, so every enquiry depends on the phone or email.`);
+	if (s.forms === 0 && !s.contactPage && !/form/i.test(profile.bookingMethod || '')) add('form', false, 'No enquiry form', `There is no form for ${who} to send a question or request, so every enquiry depends on the phone or email.`);
 
 	const year = now.getUTCFullYear();
 	if (s.copyrightYear && s.copyrightYear <= year - 3) add('fresh', false, 'Site may look out of date', `The footer says © ${s.copyrightYear}, which can make ${who} wonder whether the details are still current.`);

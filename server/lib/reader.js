@@ -144,6 +144,7 @@ function score(link, home) {
 	return s;
 }
 
+const CONTACT_PAGE = /\b(contact|appointments?|book(ing)?|enquir(e|y|ies)|inquir(e|y|ies)|request|get[- ]in[- ]touch|reservations?)\b/i;
 const PRICE_PAGE = /\b(fees?|pric(e|es|ing)|tariffs?|costs?|rates|menu)\b/i;
 const PRICE_TEXT = /(?:[£$€]|CA\$|A\$|Rs\.?|PKR)\s?\d/;
 
@@ -225,6 +226,7 @@ export async function readWebsite(rawUrl, { maxPages = 15, fetchPage = defaultFe
 			chatWidget: sig.some((s) => s.chatWidget),
 			clickToCall: all('tel').length > 0,
 			pagesRead: pages.length,
+			contactPage: pages.some((p) => CONTACT_PAGE.test(`${new URL(p.url).pathname} ${p.title}`)) || first.links.some((l) => sameSite(l.host, homeUrl.hostname) && CONTACT_PAGE.test(`${new URL(l.url).pathname} ${l.text || ''}`)),
 			priceInfo: pages.some((p) => PRICE_PAGE.test(`${new URL(p.url).pathname} ${p.title}`) || PRICE_TEXT.test(p.text)) || first.links.some((l) => PRICE_PAGE.test(`${new URL(l.url).pathname} ${l.text || ''}`)),
 		},
 	};

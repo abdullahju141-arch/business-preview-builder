@@ -104,3 +104,24 @@ test('no "No prices shown" claim when the site has a fees page or shows amounts'
 	const withFees = websiteFindings({ signals: { viewport: true, priceInfo: true } }, profile);
 	assert.ok(!withFees.some((f) => f.id === 'prices'));
 });
+
+test('profile: country codes become names, currency falls back to the country, all languages kept', async () => {
+	const { sanitizeProfile } = await import('../server/lib/profile.js');
+	const read = { url: 'https://x.example/', host: 'x.example', pages: [], ld: [], phones: [], emails: [], signals: {} };
+	const p = sanitizeProfile({ name: 'Scotia Dental', niche: 'clinic', country: 'CA', currency: '', timezone: '', languages: ['English', 'Arabic', 'Mandarin', 'French', 'Hindi', 'Telugu', 'Farsi'] }, read, 'auto');
+	assert.equal(p.country, 'Canada');
+	assert.equal(p.currency, 'CAD');
+	assert.equal(p.timezone, 'America/Toronto');
+	assert.equal(p.languages.length, 7);
+});
+
+test('no "No enquiry form" claim when the site has a contact page or the AI saw a form; US phones formatted', async () => {
+	const profile = { niche: 'clinic', services: [], hours: [{ day: 1, open: '09:00', close: '17:00' }], bookingMethod: 'phone only' };
+	assert.ok(websiteFindings({ signals: { forms: 0 } }, profile).some((f) => f.id === 'form'));
+	assert.ok(!websiteFindings({ signals: { forms: 0, contactPage: true } }, profile).some((f) => f.id === 'form'));
+	assert.ok(!websiteFindings({ signals: { forms: 0 } }, { ...profile, bookingMethod: 'phone or online form' }).some((f) => f.id === 'form'));
+	const { sanitizeProfile } = await import('../server/lib/profile.js');
+	const read = { url: 'https://x.example/', host: 'x.example', pages: [], ld: [], phones: [], emails: [], signals: {} };
+	assert.equal(sanitizeProfile({ name: 'McLane', niche: 'clinic', country: 'US', phone: '5122928002' }, read, 'auto').phone, '(512) 292-8002');
+	assert.equal(sanitizeProfile({ name: 'Burley', niche: 'clinic', country: 'United Kingdom', phone: '0113 2746160' }, read, 'auto').phone, '0113 2746160');
+});
