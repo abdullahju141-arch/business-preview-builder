@@ -51,3 +51,9 @@ table.list { width: 100%; border-collapse: collapse; }
 @media (max-width: 900px) { .grid2, .newform, .fields { grid-template-columns: 1fr; } }
 label input, label select, label textarea { font-weight: 400; font-size: 14.5px; color: var(--ink); }
 input[type='color'] { height: 40px; padding: 3px; cursor: pointer; }
+
+.pastebox { margin-top: 14px; padding: 16px; border: 1px solid #f1d9a6; background: #fffaf0; border-radius: 10px; display: grid; gap: 10px; }
+.pastebox[hidden] { display: none; }
+.pastebox p { margin: 0; font-size: 14px; line-height: 1.5; }
+.pastebox textarea { width: 100%; font: inherit; font-size: 14px; padding: 10px; border: 1px solid var(--line, #dfe3ea); border-radius: 8px; }
+.pastebox .btn { justify-self: start; }

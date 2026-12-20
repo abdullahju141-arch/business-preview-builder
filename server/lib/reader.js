@@ -226,4 +226,33 @@ export async function readWebsite(rawUrl, { maxPages = 15, fetchPage = defaultFe
 	};
 }
 
+/**
+ * Build a "read" from text the admin pasted, for sites that block automated readers.
+ * No signals are measured, so the website check is skipped for these previews.
+ */
+export function readPasted(rawUrl, rawText) {
+	const text = String(rawText || '').replace(/\r/g, '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, 60_000);
+	if (text.length < 150) throw new FetchError('Paste a bit more of their website text (at least a few sentences).', 'short');
+	let url = '';
+	let host = '';
+	try {
+		const u = checkUrl(rawUrl);
+		url = u.href;
+		host = u.hostname.replace(/^www\./, '');
+	} catch {
+		/* the address is optional here */
+	}
+	const phones = [...new Set(text.match(/(?:\+?\d[\d ()-]{8,}\d)/g) || [])].slice(0, 5);
+	const emails = [...new Set(text.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g) || [])].slice(0, 5);
+	return {
+		url,
+		host,
+		pages: [{ url, title: 'Text pasted from the website', description: '', headings: [], text }],
+		ld: [],
+		phones,
+		emails,
+		signals: { manual: true, pagesRead: 0 },
+	};
+}
+
 export const _test = { robotsRules, extract, score };

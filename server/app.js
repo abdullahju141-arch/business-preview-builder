@@ -12,7 +12,7 @@ import { hoursText } from './lib/assistant.js';
 import { FetchError } from './lib/net.js';
 import { NICHES, NICHE_IDS, niche } from './lib/niches.js';
 import { buildProfile, makeSlug, sanitizeProfile } from './lib/profile.js';
-import { readWebsite } from './lib/reader.js';
+import { readWebsite, readPasted } from './lib/reader.js';
 
 const TYPES = {
 	'.html': 'text/html; charset=utf-8',
@@ -201,9 +201,9 @@ export function createApp({ config, store, gemini, read = readWebsite, now = () 
 					if (!gemini.enabled) throw new HttpError(503, 'Set GEMINI_API_KEY first.');
 					let site;
 					try {
-						site = await read(String(body.url || ''), { maxPages: config.maxPages });
+						site = body.text ? readPasted(String(body.url || ''), body.text) : await read(String(body.url || ''), { maxPages: config.maxPages });
 					} catch (error) {
-						if (error instanceof FetchError) throw new HttpError(422, error.message);
+						if (error instanceof FetchError) throw new HttpError(422, error.message, { canPaste: error.code !== 'short' });
 						throw error;
 					}
 					const profile = await buildProfile(site, { gemini, nicheHint });
@@ -216,7 +216,8 @@ export function createApp({ config, store, gemini, read = readWebsite, now = () 
 						profile,
 						signals: site.signals,
 						pagesRead: site.pages.map((p) => ({ url: p.url, title: p.title })),
-						findings: websiteFindings(site, profile, at),
+						findings: site.signals.manual ? [] : websiteFindings(site, profile, at),
+						manual: Boolean(site.signals.manual),
 						opens: 0,
 						expiresAt: new Date(at.getTime() + config.previewDays * DAY),
 					});
@@ -248,7 +249,7 @@ export function createApp({ config, store, gemini, read = readWebsite, now = () 
 						image: preview.profile.image,
 					};
 					const hidden = new Set(Array.isArray(body.hiddenFindings) ? body.hiddenFindings : []);
-					const findings = websiteFindings({ signals: preview.signals || {} }, profile, now()).map((f) => ({ ...f, hidden: hidden.has(f.id) }));
+					const findings = (preview.manual ? [] : websiteFindings({ signals: preview.signals || {} }, profile, now())).map((f) => ({ ...f, hidden: hidden.has(f.id) }));
 					const updated = await store.previews.update(preview.id, { profile, niche: profile.niche, findings });
 					return json(res, 200, { preview: { ...adminSummary(updated), profile: updated.profile, findings: updated.findings, pagesRead: updated.pagesRead } });
 				}
@@ -299,7 +300,7 @@ export function createApp({ config, store, gemini, read = readWebsite, now = () 
 		} catch (error) {
 			const status = error instanceof HttpError ? error.status : error instanceof AiError ? (error.code === 'quota' ? 429 : 502) : 500;
 			if (status === 500) console.error('[http]', error);
-			if (url.pathname.startsWith('/api/')) return json(res, status, { error: status === 500 ? 'Something went wrong. Please try again.' : error.message });
+			if (url.pathname.startsWith('/api/')) return json(res, status, { error: status === 500 ? 'Something went wrong. Please try again.' : error.message, ...(error.extra || {}) });
 			return send(res, status, 'Error', { 'Content-Type': 'text/plain' });
 		}
 	}

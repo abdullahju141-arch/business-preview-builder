@@ -85,3 +85,14 @@ test('restaurant tables: several bookings can share a time, up to capacity', asy
 	const past = await runTool('check_availability', { date: '2020-01-01' }, ctx);
 	assert.match(past.error, /past/);
 });
+
+test('readPasted builds a read from pasted text; fetchPage sends browser headers', async () => {
+	const { readPasted } = await import('../server/lib/reader.js');
+	const { BROWSER_UA } = await import('../server/lib/net.js');
+	const r = readPasted('example.com', 'Hello there. Call +44 113 000 0000 or write to a@b.co.uk. '.repeat(5));
+	assert.equal(r.host, 'example.com');
+	assert.equal(r.signals.manual, true);
+	assert.ok(r.phones.length === 1 && r.emails[0] === 'a@b.co.uk');
+	assert.throws(() => readPasted('', 'short'), /at least a few sentences/);
+	assert.match(BROWSER_UA, /Chrome\//);
+});

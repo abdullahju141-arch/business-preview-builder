@@ -152,6 +152,7 @@ function render(p) {
 
 	// Website check
 	const list = $('findings');
+	if (!p.findings.length) $('checkSection').hidden = true;
 	const improve = p.findings.filter((f) => !f.good);
 	$('ideasTitle').textContent = improve.length ? `${improve.length} ${improve.length === 1 ? 'idea' : 'ideas'} for your website` : 'Your website is in good shape';
 	for (const f of p.findings) {

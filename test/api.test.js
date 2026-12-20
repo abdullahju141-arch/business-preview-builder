@@ -103,3 +103,30 @@ test('bad input is rejected cleanly', async () => {
 		await h.close();
 	}
 });
+
+test('blocked website: offers the paste fallback, and a pasted preview skips the website check', async () => {
+	const { FetchError } = await import('../server/lib/net.js');
+	const h = await startServer({ read: async () => { throw new FetchError('The website answered with an error (403).', 'status'); } });
+	try {
+		const token = await adminToken(h);
+		const blocked = await h.call('POST', '/api/admin/previews', { token, body: { url: 'brightsmile.example' } });
+		assert.equal(blocked.status, 422);
+		assert.equal(blocked.body.canPaste, true);
+
+		const short = await h.call('POST', '/api/admin/previews', { token, body: { url: 'brightsmile.example', text: 'too short' } });
+		assert.equal(short.status, 422);
+		assert.ok(!short.body.canPaste);
+
+		const text = 'Bright Smile Dental, 1 Park Row, Leeds. Call 0113 000 0000 or email hello@brightsmile.example. ' + 'Family dentistry with check-ups, hygiene and whitening. '.repeat(4);
+		const made = await h.call('POST', '/api/admin/previews', { token, body: { url: 'brightsmile.example', text } });
+		assert.equal(made.status, 201);
+		const p = made.body.preview;
+		assert.deepEqual(p.findings, []);
+		assert.equal(p.profile.name, 'Bright Smile Dental');
+
+		const edited = await h.call('PUT', `/api/admin/previews/${p.id}`, { token, body: { profile: p.profile, hiddenFindings: [] } });
+		assert.deepEqual(edited.body.preview.findings, [], 'editing does not invent website findings');
+	} finally {
+		await h.close();
+	}
+});

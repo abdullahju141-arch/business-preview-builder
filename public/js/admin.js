@@ -93,26 +93,47 @@ async function loadList() {
 	}
 }
 
-$('newForm').onsubmit = async (e) => {
-	e.preventDefault();
+async function createPreview(text) {
 	const btn = $('newBtn');
-	btn.disabled = true;
-	const steps = ['Reading the website…', 'Reading the most useful pages…', 'Building the business profile with AI…', 'Checking the website…', 'Almost there…'];
+	const pbtn = $('pasteBtn');
+	btn.disabled = pbtn.disabled = true;
+	const steps = text
+		? ['Reading the pasted text…', 'Building the business profile with AI…', 'Almost there…']
+		: ['Reading the website…', 'Reading the most useful pages…', 'Building the business profile with AI…', 'Checking the website…', 'Almost there…'];
 	let i = 0;
 	$('newStatus').textContent = steps[0];
 	const timer = setInterval(() => ($('newStatus').textContent = steps[Math.min(++i, steps.length - 1)]), 7000);
 	try {
-		const { preview } = await api('/api/admin/previews', { method: 'POST', body: { url: $('newUrl').value, niche: $('newNiche').value } });
+		const body = { url: $('newUrl').value, niche: $('newNiche').value };
+		if (text) body.text = text;
+		const res = await fetch('/api/admin/previews', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(body) });
+		const data = await res.json().catch(() => ({}));
+		if (res.status === 401) {
+			logout();
+			throw new Error('Please sign in again.');
+		}
+		if (!res.ok) {
+			if (data.canPaste) $('pasteBox').hidden = false;
+			throw new Error(data.error || `Error ${res.status}`);
+		}
 		$('newUrl').value = '';
+		$('pasteText').value = '';
+		$('pasteBox').hidden = true;
 		$('newStatus').textContent = '';
-		openEditor(preview.id);
+		openEditor(data.preview.id);
 	} catch (error) {
 		$('newStatus').textContent = error.message;
 	} finally {
 		clearInterval(timer);
-		btn.disabled = false;
+		btn.disabled = pbtn.disabled = false;
 	}
+}
+
+$('newForm').onsubmit = (e) => {
+	e.preventDefault();
+	createPreview('');
 };
+$('pasteBtn').onclick = () => createPreview($('pasteText').value);
 
 // ---------- editor ----------
 const trimJoin = (parts) => {
@@ -251,7 +272,7 @@ function outreach(p) {
 
 Try it here (30 seconds): ${p.link}
 
-The same page has a few quick ideas for your website${issue ? ` (for example: ${issue.title.toLowerCase()})` : ''}. It's a free preview using only your public website. Would something like this help with [the enquiries you get after hours]?`;
+${p.findings.length ? `The same page has a few quick ideas for your website${issue ? ` (for example: ${issue.title.toLowerCase()})` : ''}. ` : ''}It's a free preview using only your public website. Would something like this help with [the enquiries you get after hours]?`;
 }
 
 function renderEditor(data) {

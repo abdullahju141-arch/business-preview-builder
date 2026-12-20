@@ -84,9 +84,10 @@ function requestOnce(url, { timeoutMs, maxBytes, userAgent }) {
 				lookup: guardedLookup,
 				headers: {
 					'User-Agent': userAgent,
-					Accept: 'text/html,application/xhtml+xml;q=0.9,text/plain;q=0.5,*/*;q=0.1',
+					Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
 					'Accept-Encoding': 'gzip, deflate, br',
-					'Accept-Language': 'en',
+					'Accept-Language': 'en-GB,en;q=0.9',
+					'Upgrade-Insecure-Requests': '1',
 				},
 				timeout: timeoutMs,
 			},
@@ -144,7 +145,9 @@ function decode(buffer, contentType = '') {
  * Fetch one page, following up to 5 redirects (each checked again).
  * @returns {Promise<{url: string, status: number, contentType: string, html: string, ms: number, bytes: number, redirected: boolean}>}
  */
-export async function fetchPage(raw, { timeoutMs = 12_000, maxBytes = 2_000_000, userAgent = 'Mozilla/5.0 (compatible; BusinessPreviewBot/1.0)' } = {}) {
+export const BROWSER_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+
+export async function fetchPage(raw, { timeoutMs = 12_000, maxBytes = 2_000_000, userAgent = BROWSER_UA } = {}) {
 	let url = checkUrl(raw);
 	let totalMs = 0;
 	for (let hop = 0; hop <= 5; hop += 1) {
